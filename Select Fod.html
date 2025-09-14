@@ -1,0 +1,1328 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Python Café - Advanced Programming Game</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #ff9a9e 0%, #fecfef 50%, #fecfef 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .game-container {
+            background: white;
+            border-radius: 25px;
+            box-shadow: 0 25px 50px rgba(0,0,0,0.15);
+            max-width: 1000px;
+            width: 100%;
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            padding: 40px;
+            text-align: center;
+            position: relative;
+        }
+
+        .header::before {
+            content: "🍕";
+            position: absolute;
+            top: 20px;
+            left: 30px;
+            font-size: 2rem;
+            animation: bounce 2s infinite;
+        }
+
+        .header::after {
+            content: "🍔";
+            position: absolute;
+            top: 20px;
+            right: 30px;
+            font-size: 2rem;
+            animation: bounce 2s infinite 0.5s;
+        }
+
+        @keyframes bounce {
+            0%, 20%, 50%, 80%, 100% { transform: translateY(0); }
+            40% { transform: translateY(-10px); }
+            60% { transform: translateY(-5px); }
+        }
+
+        .header h1 {
+            font-size: 2.8rem;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            font-size: 1.2rem;
+            opacity: 0.9;
+        }
+
+        .progress-bar {
+            background: rgba(255,255,255,0.2);
+            height: 8px;
+            border-radius: 4px;
+            margin-top: 20px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            background: #4ecdc4;
+            height: 100%;
+            border-radius: 4px;
+            transition: width 0.5s ease;
+            width: 0%;
+        }
+
+        .game-area {
+            padding: 40px;
+        }
+
+        .concept-section {
+            background: #f8f9fa;
+            border-radius: 20px;
+            padding: 35px;
+            margin-bottom: 35px;
+            border-left: 6px solid #667eea;
+            position: relative;
+            transform: translateY(20px);
+            opacity: 0;
+            animation: slideIn 0.6s ease forwards;
+        }
+
+        @keyframes slideIn {
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        .concept-title {
+            display: flex;
+            align-items: center;
+            margin-bottom: 25px;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .concept-title h2 {
+            color: #2d3748;
+            font-size: 1.8rem;
+        }
+
+        .concept-badge {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            font-weight: 600;
+        }
+
+        .difficulty-badge {
+            background: linear-gradient(135deg, #ff6b6b, #ee5a24);
+            color: white;
+            padding: 6px 12px;
+            border-radius: 15px;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+
+        .python-code {
+            background: #2d3748;
+            color: #e2e8f0;
+            padding: 25px;
+            border-radius: 15px;
+            margin: 25px 0;
+            font-family: 'Courier New', monospace;
+            font-size: 1rem;
+            line-height: 1.6;
+            overflow-x: auto;
+            position: relative;
+        }
+
+        .python-code::before {
+            content: "Python";
+            position: absolute;
+            top: 10px;
+            right: 15px;
+            background: #4a5568;
+            color: #e2e8f0;
+            padding: 4px 8px;
+            border-radius: 6px;
+            font-size: 0.7rem;
+        }
+
+        .python-code .keyword {
+            color: #ff6b6b;
+            font-weight: bold;
+        }
+
+        .python-code .condition {
+            color: #4ecdc4;
+        }
+
+        .python-code .string {
+            color: #ffe66d;
+        }
+
+        .python-code .comment {
+            color: #95a5a6;
+            font-style: italic;
+        }
+
+        .python-code .variable {
+            color: #a78bfa;
+        }
+
+        .python-code .number {
+            color: #fbb6ce;
+        }
+
+        .interactive-code {
+            background: #1a202c;
+            border: 2px solid #4a5568;
+            border-radius: 15px;
+            padding: 20px;
+            margin: 20px 0;
+        }
+
+        .code-input {
+            background: #2d3748;
+            color: #e2e8f0;
+            border: 1px solid #4a5568;
+            border-radius: 8px;
+            padding: 10px;
+            font-family: 'Courier New', monospace;
+            font-size: 0.9rem;
+            width: 100%;
+            margin: 10px 0;
+        }
+
+        .code-input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .input-section {
+            background: white;
+            border: 2px solid #e2e8f0;
+            border-radius: 15px;
+            padding: 25px;
+            margin: 25px 0;
+        }
+
+        .input-group {
+            margin: 20px 0;
+        }
+
+        .input-group label {
+            display: block;
+            margin-bottom: 12px;
+            font-weight: 600;
+            color: #2d3748;
+            font-size: 1.1rem;
+        }
+
+        .input-group input, .input-group select {
+            width: 100%;
+            padding: 18px;
+            border: 2px solid #e2e8f0;
+            border-radius: 12px;
+            font-size: 1.1rem;
+            transition: all 0.3s;
+        }
+
+        .input-group input:focus, .input-group select:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .button-group {
+            display: flex;
+            gap: 20px;
+            flex-wrap: wrap;
+            margin: 30px 0;
+        }
+
+        .btn {
+            padding: 18px 30px;
+            border: none;
+            border-radius: 12px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            flex: 1;
+            min-width: 140px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+            transition: left 0.5s;
+        }
+
+        .btn:hover::before {
+            left: 100%;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 15px 30px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-success {
+            background: linear-gradient(135deg, #51cf66, #40c057);
+            color: white;
+        }
+
+        .btn-success:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 15px 30px rgba(81, 207, 102, 0.4);
+        }
+
+        .btn-danger {
+            background: linear-gradient(135deg, #ff6b6b, #ee5a24);
+            color: white;
+        }
+
+        .btn-danger:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 15px 30px rgba(255, 107, 107, 0.4);
+        }
+
+        .btn-warning {
+            background: linear-gradient(135deg, #ffd43b, #fab005);
+            color: #2d3748;
+        }
+
+        .btn-warning:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 15px 30px rgba(255, 212, 59, 0.4);
+        }
+
+        .food-menu {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin: 30px 0;
+        }
+
+        .food-item {
+            background: white;
+            border: 3px solid #e2e8f0;
+            border-radius: 20px;
+            padding: 25px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+            position: relative;
+        }
+
+        .food-item:hover {
+            transform: translateY(-5px) scale(1.02);
+            border-color: #667eea;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+        }
+
+        .food-item.selected {
+            border-color: #51cf66;
+            background: linear-gradient(135deg, #e8f5e8, #f0fff4);
+        }
+
+        .food-emoji {
+            font-size: 3rem;
+            margin-bottom: 15px;
+            display: block;
+        }
+
+        .food-item h3 {
+            font-size: 1.3rem;
+            color: #2d3748;
+            margin-bottom: 8px;
+        }
+
+        .food-item p {
+            color: #718096;
+            font-size: 0.9rem;
+        }
+
+        .price-tag {
+            position: absolute;
+            top: -10px;
+            right: -10px;
+            background: linear-gradient(135deg, #ffd43b, #fab005);
+            color: #2d3748;
+            padding: 5px 10px;
+            border-radius: 15px;
+            font-size: 0.8rem;
+            font-weight: bold;
+        }
+
+        .quiz-section {
+            background: linear-gradient(135deg, #e0e7ff, #c7d2fe);
+            border: 3px solid #667eea;
+            border-radius: 20px;
+            padding: 30px;
+            margin: 25px 0;
+        }
+
+        .quiz-question {
+            font-size: 1.2rem;
+            font-weight: 600;
+            color: #2d3748;
+            margin-bottom: 20px;
+        }
+
+        .quiz-options {
+            display: grid;
+            gap: 15px;
+            margin: 20px 0;
+        }
+
+        .quiz-option {
+            background: white;
+            border: 2px solid #e2e8f0;
+            border-radius: 12px;
+            padding: 15px 20px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-family: 'Courier New', monospace;
+        }
+
+        .quiz-option:hover {
+            border-color: #667eea;
+            background: #f7fafc;
+        }
+
+        .quiz-option.correct {
+            border-color: #51cf66;
+            background: #e8f5e8;
+        }
+
+        .quiz-option.incorrect {
+            border-color: #ff6b6b;
+            background: #fff5f5;
+        }
+
+        .outcome-section {
+            background: linear-gradient(135deg, #e8f5e8, #f0fff4);
+            border: 3px solid #51cf66;
+            border-radius: 20px;
+            padding: 40px;
+            margin: 30px 0;
+            text-align: center;
+        }
+
+        .outcome-section.hungry {
+            background: linear-gradient(135deg, #fff5f5, #fed7d7);
+            border-color: #ff6b6b;
+        }
+
+        .outcome-section.unavailable {
+            background: linear-gradient(135deg, #fffbeb, #fef5e7);
+            border-color: #f6ad55;
+        }
+
+        .outcome-emoji {
+            font-size: 4rem;
+            margin-bottom: 20px;
+            display: block;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+        }
+
+        .outcome-section h2 {
+            font-size: 2rem;
+            margin-bottom: 15px;
+            color: #2d3748;
+        }
+
+        .outcome-section p {
+            font-size: 1.2rem;
+            color: #4a5568;
+            line-height: 1.6;
+        }
+
+        .score-display {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            padding: 20px;
+            border-radius: 15px;
+            text-align: center;
+            margin: 20px 0;
+        }
+
+        .score-display h3 {
+            font-size: 1.5rem;
+            margin-bottom: 10px;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        .restart-btn {
+            background: linear-gradient(135deg, #a78bfa, #8b5cf6);
+            color: white;
+            margin-top: 25px;
+        }
+
+        .restart-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 15px 30px rgba(167, 139, 250, 0.4);
+        }
+
+        .code-explanation {
+            background: #edf2f7;
+            border-left: 4px solid #4299e1;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 0 10px 10px 0;
+        }
+
+        .code-explanation h4 {
+            color: #2b6cb0;
+            margin-bottom: 10px;
+        }
+
+        .code-explanation p {
+            color: #2d3748;
+            line-height: 1.5;
+        }
+
+        .challenge-card {
+            background: linear-gradient(135deg, #fef5e7, #fed7aa);
+            border: 2px solid #f6ad55;
+            border-radius: 15px;
+            padding: 25px;
+            margin: 20px 0;
+        }
+
+        .challenge-card h4 {
+            color: #c05621;
+            margin-bottom: 15px;
+            font-size: 1.2rem;
+        }
+
+        .tip-box {
+            background: linear-gradient(135deg, #e0f2fe, #b3e5fc);
+            border-left: 4px solid #0288d1;
+            padding: 15px;
+            margin: 15px 0;
+            border-radius: 0 10px 10px 0;
+        }
+
+        .tip-box h5 {
+            color: #01579b;
+            margin-bottom: 8px;
+        }
+
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 2.2rem;
+            }
+            
+            .game-area {
+                padding: 25px;
+            }
+            
+            .button-group {
+                flex-direction: column;
+            }
+            
+            .btn {
+                flex: none;
+            }
+            
+            .food-menu {
+                grid-template-columns: 1fr;
+            }
+
+            .concept-title {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="game-container">
+        <div class="header">
+            <h1>🐍 Python Café</h1>
+            <p>Master Python Programming Through Interactive Adventures!</p>
+            <div class="progress-bar">
+                <div class="progress-fill" id="progressBar"></div>
+            </div>
+        </div>
+
+        <div class="game-area">
+            <!-- Stage 1: IF Statement -->
+            <div id="stage1" class="concept-section">
+                <div class="concept-title">
+                    <h2>🔹 IF Statement</h2>
+                    <span class="concept-badge">Python Concept #1</span>
+                    <span class="difficulty-badge">Beginner</span>
+                </div>
+                
+                <div class="python-code">
+<span class="comment"># Python IF Statement - Basic Syntax</span>
+<span class="keyword">if</span> <span class="condition">condition</span>:
+    <span class="comment"># This code runs if condition is True</span>
+    <span class="keyword">print</span>(<span class="string">"Condition is True!"</span>)
+
+<span class="comment"># Example with our café</span>
+<span class="variable">name</span> = <span class="keyword">input</span>(<span class="string">"Enter your name: "</span>)
+<span class="keyword">if</span> <span class="variable">name</span>:
+    <span class="keyword">print</span>(<span class="string">f"Welcome to Python Café, {name}!"</span>)
+                </div>
+
+                <div class="code-explanation">
+                    <h4>🧠 How IF Statements Work:</h4>
+                    <p>An IF statement checks if a condition is True. If it is, Python executes the indented code block. If the condition is False, Python skips that block entirely.</p>
+                </div>
+
+                <div class="tip-box">
+                    <h5>💡 Pro Tip:</h5>
+                    <p>In Python, empty strings, 0, None, and empty lists are considered "falsy" - they make IF conditions False!</p>
+                </div>
+
+                <div class="input-section">
+                    <p style="font-size: 1.3rem; margin-bottom: 25px; color: #2d3748;">Welcome to Python Café! 🍽️ Let's start with the basics. Enter your information to see IF statements in action.</p>
+                    
+                    <div class="input-group">
+                        <label for="customerName">Enter your name:</label>
+                        <input type="text" id="customerName" placeholder="Type your name here..." maxlength="25">
+                    </div>
+
+                    <div class="input-group">
+                        <label for="customerAge">Enter your age:</label>
+                        <input type="number" id="customerAge" placeholder="Enter your age" min="1" max="120">
+                    </div>
+                    
+                    <div class="button-group">
+                        <button class="btn btn-primary" onclick="checkCustomerInfo()">Enter Café</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Stage 2: IF-ELSE Statement -->
+            <div id="stage2" class="concept-section hidden">
+                <div class="concept-title">
+                    <h2>🔹 IF-ELSE Statement</h2>
+                    <span class="concept-badge">Python Concept #2</span>
+                    <span class="difficulty-badge">Beginner</span>
+                </div>
+                
+                <div class="python-code">
+<span class="comment"># Python IF-ELSE Statement - Two Paths</span>
+<span class="keyword">if</span> <span class="condition">condition</span>:
+    <span class="comment"># Runs if condition is True</span>
+    <span class="keyword">print</span>(<span class="string">"True path"</span>)
+<span class="keyword">else</span>:
+    <span class="comment"># Runs if condition is False</span>
+    <span class="keyword">print</span>(<span class="string">"False path"</span>)
+
+<span class="comment"># Café example</span>
+<span class="variable">wants_food</span> = <span class="keyword">input</span>(<span class="string">"Want to order? (yes/no): "</span>)
+<span class="keyword">if</span> <span class="variable">wants_food</span>.lower() == <span class="string">"yes"</span>:
+    <span class="keyword">print</span>(<span class="string">"Great! Let's see the menu."</span>)
+<span class="keyword">else</span>:
+    <span class="keyword">print</span>(<span class="string">"Maybe next time!"</span>)
+                </div>
+
+                <div class="code-explanation">
+                    <h4>🧠 How IF-ELSE Works:</h4>
+                    <p>IF-ELSE ensures one of two code blocks always runs. If the condition is True, the IF block executes. If False, the ELSE block executes. There's always an outcome!</p>
+                </div>
+
+                <div class="challenge-card">
+                    <h4>🎯 Challenge: Age-Based Recommendations</h4>
+                    <p>Based on your age, we'll recommend different menu sections. This demonstrates how IF-ELSE can make decisions based on data!</p>
+                </div>
+
+                <div class="input-section">
+                    <div id="welcomeMessage"></div>
+                    <p style="font-size: 1.3rem; margin: 25px 0; color: #2d3748;">Perfect! Now let's see IF-ELSE in action. Would you like to place an order, or are you just browsing today?</p>
+                    
+                    <div class="button-group">
+                        <button class="btn btn-success" onclick="wantsToOrder()">🍽️ Yes, I want to order!</button>
+                        <button class="btn btn-danger" onclick="justBrowsing()">👀 Just browsing</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Stage 2.5: Quiz Section -->
+            <div id="quiz1" class="quiz-section hidden">
+                <h3>🧩 Quick Quiz: IF-ELSE Understanding</h3>
+                <div class="quiz-question">What will this code print if age = 15?</div>
+                <div class="python-code">
+<span class="keyword">if</span> <span class="variable">age</span> >= <span class="number">18</span>:
+    <span class="keyword">print</span>(<span class="string">"Adult menu"</span>)
+<span class="keyword">else</span>:
+    <span class="keyword">print</span>(<span class="string">"Kids menu"</span>)
+                </div>
+                <div class="quiz-options">
+                    <div class="quiz-option" onclick="checkQuizAnswer(1, 'adult')">Adult menu</div>
+                    <div class="quiz-option" onclick="checkQuizAnswer(1, 'kids')">Kids menu</div>
+                    <div class="quiz-option" onclick="checkQuizAnswer(1, 'error')">Error message</div>
+                    <div class="quiz-option" onclick="checkQuizAnswer(1, 'nothing')">Nothing prints</div>
+                </div>
+                <div id="quiz1Result" class="hidden"></div>
+            </div>
+
+            <!-- Stage 3: IF-ELSE-IF Statement -->
+            <div id="stage3" class="concept-section hidden">
+                <div class="concept-title">
+                    <h2>🔹 IF-ELIF-ELSE Statement</h2>
+                    <span class="concept-badge">Python Concept #3</span>
+                    <span class="difficulty-badge">Intermediate</span>
+                </div>
+                
+                <div class="python-code">
+<span class="comment"># Python IF-ELIF-ELSE - Multiple Conditions</span>
+<span class="keyword">if</span> <span class="condition">condition1</span>:
+    <span class="comment"># Runs if condition1 is True</span>
+    <span class="keyword">print</span>(<span class="string">"First condition"</span>)
+<span class="keyword">elif</span> <span class="condition">condition2</span>:
+    <span class="comment"># Runs if condition1 is False but condition2 is True</span>
+    <span class="keyword">print</span>(<span class="string">"Second condition"</span>)
+<span class="keyword">elif</span> <span class="condition">condition3</span>:
+    <span class="comment"># Runs if previous conditions are False but condition3 is True</span>
+    <span class="keyword">print</span>(<span class="string">"Third condition"</span>)
+<span class="keyword">else</span>:
+    <span class="comment"># Runs if ALL conditions are False</span>
+    <span class="keyword">print</span>(<span class="string">"Default case"</span>)
+                </div>
+
+                <div class="code-explanation">
+                    <h4>🧠 How IF-ELIF-ELSE Works:</h4>
+                    <p>Python checks conditions from top to bottom. When it finds the first True condition, it executes that block and skips all remaining conditions. If none are True, the ELSE block runs.</p>
+                </div>
+
+                <div class="tip-box">
+                    <h5>💡 Important:</h5>
+                    <p>Order matters! Python stops at the first True condition, so put more specific conditions first.</p>
+                </div>
+
+                <div class="input-section">
+                    <p style="font-size: 1.3rem; margin-bottom: 30px; color: #2d3748;">Excellent! Now for the main event - our menu system using IF-ELIF-ELSE. Choose your meal:</p>
+                    
+                    <div class="food-menu">
+                        <div class="food-item" onclick="selectFood('burger')">
+                            <span class="food-emoji">🍔</span>
+                            <h3>Burger</h3>
+                            <p>Juicy beef patty with fresh vegetables</p>
+                            <div class="price-tag">$12</div>
+                        </div>
+                        <div class="food-item" onclick="selectFood('pizza')">
+                            <span class="food-emoji">🍕</span>
+                            <h3>Pizza</h3>
+                            <p>Hot pizza with melted cheese</p>
+                            <div class="price-tag">$15</div>
+                        </div>
+                        <div class="food-item" onclick="selectFood('pasta')">
+                            <span class="food-emoji">🍝</span>
+                            <h3>Pasta</h3>
+                            <p>Fresh pasta with delicious sauce</p>
+                            <div class="price-tag">$13</div>
+                        </div>
+                        <div class="food-item" onclick="selectFood('salad')">
+                            <span class="food-emoji">🥗</span>
+                            <h3>Salad</h3>
+                            <p>Fresh greens and vegetables</p>
+                            <div class="price-tag">$10</div>
+                        </div>
+                    </div>
+
+                    <div class="input-group">
+                        <label for="customOrder">Or type a custom order:</label>
+                        <input type="text" id="customOrder" placeholder="e.g., sushi, tacos, ice cream...">
+                    </div>
+                    
+                    <div class="button-group">
+                        <button class="btn btn-primary" onclick="processOrder()">🛒 Place Order</button>
+                        <button class="btn btn-warning" onclick="orderFood('mystery')">🎲 Surprise Me!</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Stage 4: Advanced Challenges -->
+            <div id="stage4" class="concept-section hidden">
+                <div class="concept-title">
+                    <h2>🔹 Advanced Python Logic</h2>
+                    <span class="concept-badge">Challenge Mode</span>
+                    <span class="difficulty-badge">Advanced</span>
+                </div>
+
+                <div class="python-code">
+<span class="comment"># Nested IF statements and complex conditions</span>
+<span class="variable">age</span> = <span class="number">25</span>
+<span class="variable">has_id</span> = <span class="keyword">True</span>
+<span class="variable">order_total</span> = <span class="number">45.50</span>
+
+<span class="keyword">if</span> <span class="variable">age</span> >= <span class="number">21</span>:
+    <span class="keyword">if</span> <span class="variable">has_id</span>:
+        <span class="keyword">print</span>(<span class="string">"Can order alcoholic beverages"</span>)
+    <span class="keyword">else</span>:
+        <span class="keyword">print</span>(<span class="string">"Need ID for alcohol"</span>)
+<span class="keyword">else</span>:
+    <span class="keyword">print</span>(<span class="string">"No alcohol allowed"</span>)
+
+<span class="comment"># Multiple conditions with AND/OR</span>
+<span class="keyword">if</span> <span class="variable">order_total</span> > <span class="number">50</span> <span class="keyword">and</span> <span class="variable">age</span> >= <span class="number">18</span>:
+    <span class="keyword">print</span>(<span class="string">"Eligible for premium discount!"</span>)
+                </div>
+
+                <div class="challenge-card">
+                    <h4>🎯 Final Challenge: Restaurant Manager</h4>
+                    <p>You're now the restaurant manager! Make decisions based on multiple factors: customer age, order total, membership status, and time of day.</p>
+                </div>
+
+                <div class="input-section">
+                    <div id="orderSummary"></div>
+                    
+                    <div class="input-group">
+                        <label for="membershipStatus">Membership Status:</label>
+                        <select id="membershipStatus">
+                            <option value="none">No Membership</option>
+                            <option value="bronze">Bronze Member</option>
+                            <option value="silver">Silver Member</option>
+                            <option value="gold">Gold Member</option>
+                        </select>
+                    </div>
+
+                    <div class="input-group">
+                        <label for="timeOfDay">Time of Visit:</label>
+                        <select id="timeOfDay">
+                            <option value="morning">Morning (6AM-12PM)</option>
+                            <option value="afternoon">Afternoon (12PM-6PM)</option>
+                            <option value="evening">Evening (6PM-10PM)</option>
+                            <option value="late">Late Night (10PM-6AM)</option>
+                        </select>
+                    </div>
+
+                    <div class="button-group">
+                        <button class="btn btn-primary" onclick="calculateFinalBill()">💰 Calculate Final Bill</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Stage 5: Code Writing Challenge -->
+            <div id="stage5" class="concept-section hidden">
+                <div class="concept-title">
+                    <h2>🔹 Write Your Own Code</h2>
+                    <span class="concept-badge">Hands-On Practice</span>
+                    <span class="difficulty-badge">Expert</span>
+                </div>
+
+                <div class="challenge-card">
+                    <h4>🎯 Code Challenge: Tip Calculator</h4>
+                    <p>Write Python code to calculate tips based on service quality. Use IF-ELIF-ELSE to determine tip percentages!</p>
+                </div>
+
+                <div class="interactive-code">
+                    <p style="color: #e2e8f0; margin-bottom: 15px;">Complete this tip calculator:</p>
+                    <div class="python-code">
+<span class="comment"># Tip Calculator Challenge</span>
+<span class="variable">bill_amount</span> = <span class="number">50.00</span>
+<span class="variable">service_rating</span> = <span class="keyword">input</span>(<span class="string">"Rate service (excellent/good/poor): "</span>)
+
+<span class="comment"># Your code here:</span>
+<input type="text" class="code-input" id="codeInput1" placeholder="if service_rating == 'excellent':">
+<input type="text" class="code-input" id="codeInput2" placeholder="    tip_percent = ?">
+<input type="text" class="code-input" id="codeInput3" placeholder="elif service_rating == 'good':">
+<input type="text" class="code-input" id="codeInput4" placeholder="    tip_percent = ?">
+<input type="text" class="code-input" id="codeInput5" placeholder="else:">
+<input type="text" class="code-input" id="codeInput6" placeholder="    tip_percent = ?">
+
+<span class="variable">tip_amount</span> = <span class="variable">bill_amount</span> * (<span class="variable">tip_percent</span> / <span class="number">100</span>)
+<span class="keyword">print</span>(<span class="string">f"Tip: ${tip_amount:.2f}"</span>)
+                    </div>
+                    
+                    <div class="button-group">
+                        <button class="btn btn-success" onclick="checkUserCode()">✅ Check My Code</button>
+                        <button class="btn btn-warning" onclick="showCodeHint()">💡 Need a Hint?</button>
+                    </div>
+                    
+                    <div id="codeResult" class="hidden"></div>
+                </div>
+            </div>
+
+            <!-- Quiz Section 2 -->
+            <div id="quiz2" class="quiz-section hidden">
+                <h3>🧩 Final Quiz: Master Level</h3>
+                <div class="quiz-question">What's the output of this complex condition?</div>
+                <div class="python-code">
+<span class="variable">x</span> = <span class="number">10</span>
+<span class="variable">y</span> = <span class="number">5</span>
+<span class="keyword">if</span> <span class="variable">x</span> > <span class="number">5</span> <span class="keyword">and</span> <span class="variable">y</span> < <span class="number">10</span>:
+    <span class="keyword">if</span> <span class="variable">x</span> + <span class="variable">y</span> == <span class="number">15</span>:
+        <span class="keyword">print</span>(<span class="string">"Perfect!"</span>)
+    <span class="keyword">else</span>:
+        <span class="keyword">print</span>(<span class="string">"Close!"</span>)
+<span class="keyword">else</span>:
+    <span class="keyword">print</span>(<span class="string">"Nope!"</span>)
+                </div>
+                <div class="quiz-options">
+                    <div class="quiz-option" onclick="checkQuizAnswer(2, 'perfect')">Perfect!</div>
+                    <div class="quiz-option" onclick="checkQuizAnswer(2, 'close')">Close!</div>
+                    <div class="quiz-option" onclick="checkQuizAnswer(2, 'nope')">Nope!</div>
+                    <div class="quiz-option" onclick="checkQuizAnswer(2, 'error')">Error</div>
+                </div>
+                <div id="quiz2Result" class="hidden"></div>
+            </div>
+
+            <!-- Outcomes -->
+            <div id="burgerOutcome" class="outcome-section hidden">
+                <span class="outcome-emoji">🍔</span>
+                <h2>Yummy Burger is served!</h2>
+                <p>Perfect! Your delicious burger is ready. The IF condition matched "burger" and executed this block of code!</p>
+                <div class="python-code">
+<span class="keyword">if</span> <span class="variable">order</span> == <span class="string">"burger"</span>:
+    <span class="keyword">print</span>(<span class="string">"Yummy Burger is served!"</span>)  <span class="comment"># This line executed!</span>
+                </div>
+                <button class="btn restart-btn" onclick="continueToAdvanced()">🚀 Continue to Advanced</button>
+            </div>
+
+            <div id="pizzaOutcome" class="outcome-section hidden">
+                <span class="outcome-emoji">🍕</span>
+                <h2>Hot Pizza is served!</h2>
+                <p>Amazing! Your hot pizza is ready to enjoy. The ELIF condition matched "pizza" and executed this block!</p>
+                <div class="python-code">
+<span class="keyword">elif</span> <span class="variable">order</span> == <span class="string">"pizza"</span>:
+    <span class="keyword">print</span>(<span class="string">"Hot Pizza is served!"</span>)  <span class="comment"># This line executed!</span>
+                </div>
+                <button class="btn restart-btn" onclick="continueToAdvanced()">🚀 Continue to Advanced</button>
+            </div>
+
+            <div id="pastaOutcome" class="outcome-section hidden">
+                <span class="outcome-emoji">🍝</span>
+                <h2>Pasta is served fresh!</h2>
+                <p>Wonderful! Your fresh pasta is served hot. The ELIF condition matched "pasta" and executed this block!</p>
+                <div class="python-code">
+<span class="keyword">elif</span> <span class="variable">order</span> == <span class="string">"pasta"</span>:
+    <span class="keyword">print</span>(<span class="string">"Pasta is served fresh!"</span>)  <span class="comment"># This line executed!</span>
+                </div>
+                <button class="btn restart-btn" onclick="continueToAdvanced()">🚀 Continue to Advanced</button>
+            </div>
+
+            <div id="saladOutcome" class="outcome-section hidden">
+                <span class="outcome-emoji">🥗</span>
+                <h2>Fresh Salad is served!</h2>
+                <p>Healthy choice! Your fresh salad is ready. This shows how we can add more ELIF conditions!</p>
+                <div class="python-code">
+<span class="keyword">elif</span> <span class="variable">order</span> == <span class="string">"salad"</span>:
+    <span class="keyword">print</span>(<span class="string">"Fresh Salad is served!"</span>)  <span class="comment"># This line executed!</span>
+                </div>
+                <button class="btn restart-btn" onclick="continueToAdvanced()">🚀 Continue to Advanced</button>
+            </div>
+
+            <div id="unavailableOutcome" class="outcome-section unavailable hidden">
+                <span class="outcome-emoji">😅</span>
+                <h2>Sorry, item not available.</h2>
+                <p>The ELSE block executed because none of the IF/ELIF conditions matched your request. This is how Python handles unexpected inputs!</p>
+                <div class="python-code">
+<span class="keyword">else</span>:
+    <span class="keyword">print</span>(<span class="string">"Sorry, item not available."</span>)  <span class="comment"># This line executed!</span>
+                </div>
+                <button class="btn restart-btn" onclick="continueToAdvanced()">🚀 Continue to Advanced</button>
+            </div>
+
+            <div id="browsingOutcome" class="outcome-section hidden" style="background: linear-gradient(135deg, #e0e7ff, #c7d2fe); border-color: #667eea;">
+                <span class="outcome-emoji">👀</span>
+                <h2>Thanks for browsing!</h2>
+                <p>The ELSE block executed because you chose not to order. You're welcome back anytime to see our menu!</p>
+                <div class="python-code">
+<span class="keyword">else</span>:
+    <span class="keyword">print</span>(<span class="string">"Thanks for browsing!"</span>)  <span class="comment"># This line executed!</span>
+                </div>
+                <button class="btn restart-btn" onclick="restartGame()">🔄 Start Over</button>
+            </div>
+
+            <div id="finalOutcome" class="outcome-section hidden">
+                <span class="outcome-emoji">🎉</span>
+                <h2>Congratulations, Python Master!</h2>
+                <div id="finalScore"></div>
+                <p>You've successfully learned IF, IF-ELSE, and IF-ELIF-ELSE statements through hands-on practice. You're ready to tackle real Python programming challenges!</p>
+                <div class="button-group">
+                    <button class="btn restart-btn" onclick="restartGame()">🔄 Play Again</button>
+                    <button class="btn btn-success" onclick="showCertificate()">🏆 Get Certificate</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let gameState = {
+            customerName: '',
+            customerAge: 0,
+            selectedFood: '',
+            orderTotal: 0,
+            currentStage: 1,
+            score: 0,
+            quizAnswers: []
+        };
+
+        function updateProgress() {
+            const progress = (gameState.currentStage / 5) * 100;
+            document.getElementById('progressBar').style.width = progress + '%';
+        }
+
+        function checkCustomerInfo() {
+            const nameInput = document.getElementById('customerName');
+            const ageInput = document.getElementById('customerAge');
+            const name = nameInput.value.trim();
+            const age = parseInt(ageInput.value);
+            
+            if (name && age && age > 0) {
+                gameState.customerName = name;
+                gameState.customerAge = age;
+                
+                let ageMessage = '';
+                if (age < 13) {
+                    ageMessage = "Perfect for our kids menu! 🧒";
+                } else if (age < 18) {
+                    ageMessage = "Great age for our teen specials! 🧑‍🎓";
+                } else if (age < 65) {
+                    ageMessage = "Welcome to our full adult menu! 👨‍💼";
+                } else {
+                    ageMessage = "Enjoy our senior discounts! 👴";
+                }
+                
+                document.getElementById('welcomeMessage').innerHTML = 
+                    `<h3 style="color: #51cf66; margin-bottom: 15px; font-size: 1.4rem;">Welcome to Python Café, ${name}! 🎉</h3>
+                     <p style="color: #667eea; font-size: 1.1rem;">${ageMessage}</p>`;
+                
+                gameState.currentStage = 2;
+                updateProgress();
+                document.getElementById('stage1').classList.add('hidden');
+                document.getElementById('stage2').classList.remove('hidden');
+                gameState.score += 10;
+            } else {
+                alert('Please enter both your name and a valid age to continue!');
+                if (!name) nameInput.focus();
+                else ageInput.focus();
+            }
+        }
+
+        function wantsToOrder() {
+            gameState.currentStage = 2.5;
+            updateProgress();
+            document.getElementById('stage2').classList.add('hidden');
+            document.getElementById('quiz1').classList.remove('hidden');
+            gameState.score += 10;
+        }
+
+        function justBrowsing() {
+            hideAllStages();
+            document.getElementById('browsingOutcome').classList.remove('hidden');
+        }
+
+        function checkQuizAnswer(quizNum, answer) {
+            const options = document.querySelectorAll(`#quiz${quizNum} .quiz-option`);
+            const resultDiv = document.getElementById(`quiz${quizNum}Result`);
+            
+            options.forEach(option => {
+                option.style.pointerEvents = 'none';
+                if (option.textContent.toLowerCase().includes(answer)) {
+                    if ((quizNum === 1 && answer === 'kids') || (quizNum === 2 && answer === 'perfect')) {
+                        option.classList.add('correct');
+                        gameState.score += 20;
+                        resultDiv.innerHTML = '<p style="color: #51cf66; font-weight: bold; margin-top: 15px;">✅ Correct! Great job understanding the logic!</p>';
+                    } else {
+                        option.classList.add('incorrect');
+                        resultDiv.innerHTML = '<p style="color: #ff6b6b; font-weight: bold; margin-top: 15px;">❌ Not quite right. Think about the condition step by step!</p>';
+                    }
+                }
+            });
+            
+            resultDiv.classList.remove('hidden');
+            
+            setTimeout(() => {
+                if (quizNum === 1) {
+                    document.getElementById('quiz1').classList.add('hidden');
+                    document.getElementById('stage3').classList.remove('hidden');
+                    gameState.currentStage = 3;
+                    updateProgress();
+                } else {
+                    document.getElementById('quiz2').classList.add('hidden');
+                    showFinalResults();
+                }
+            }, 2000);
+        }
+
+        function selectFood(food) {
+            // Remove previous selections
+            document.querySelectorAll('.food-item').forEach(item => {
+                item.classList.remove('selected');
+            });
+            
+            // Select current item
+            event.target.closest('.food-item').classList.add('selected');
+            gameState.selectedFood = food;
+        }
+
+        function processOrder() {
+            const customOrder = document.getElementById('customOrder').value.trim().toLowerCase();
+            const finalOrder = customOrder || gameState.selectedFood;
+            
+            if (finalOrder) {
+                orderFood(finalOrder);
+            } else {
+                alert('Please select a food item or enter a custom order!');
+            }
+        }
+
+        function orderFood(foodType) {
+            hideAllStages();
+            gameState.score += 15;
+            
+            // Calculate order total based on selection
+            const prices = { burger: 12, pizza: 15, pasta: 13, salad: 10 };
+            gameState.orderTotal = prices[foodType] || 8;
+            
+            if (foodType === 'burger') {
+                document.getElementById('burgerOutcome').classList.remove('hidden');
+            } else if (foodType === 'pizza') {
+                document.getElementById('pizzaOutcome').classList.remove('hidden');
+            } else if (foodType === 'pasta') {
+                document.getElementById('pastaOutcome').classList.remove('hidden');
+            } else if (foodType === 'salad') {
+                document.getElementById('saladOutcome').classList.remove('hidden');
+            } else if (foodType === 'mystery') {
+                const surprises = ['burger', 'pizza', 'pasta', 'salad'];
+                const surprise = surprises[Math.floor(Math.random() * surprises.length)];
+                orderFood(surprise);
+                return;
+            } else {
+                document.getElementById('unavailableOutcome').classList.remove('hidden');
+            }
+        }
+
+        function continueToAdvanced() {
+            hideAllStages();
+            gameState.currentStage = 4;
+            updateProgress();
+            
+            document.getElementById('orderSummary').innerHTML = `
+                <div class="score-display">
+                    <h3>Order Summary</h3>
+                    <p>Customer: ${gameState.customerName} (Age: ${gameState.customerAge})</p>
+                    <p>Order Total: $${gameState.orderTotal}</p>
+                    <p>Current Score: ${gameState.score} points</p>
+                </div>
+            `;
+            
+            document.getElementById('stage4').classList.remove('hidden');
+        }
+
+        function calculateFinalBill() {
+            const membership = document.getElementById('membershipStatus').value;
+            const timeOfDay = document.getElementById('timeOfDay').value;
+            
+            let discount = 0;
+            let surcharge = 0;
+            let finalTotal = gameState.orderTotal;
+            
+            // Membership discounts
+            if (membership === 'bronze') discount = 0.05;
+            else if (membership === 'silver') discount = 0.10;
+            else if (membership === 'gold') discount = 0.15;
+            
+            // Time-based pricing
+            if (timeOfDay === 'morning') discount += 0.10; // Breakfast discount
+            else if (timeOfDay === 'late') surcharge = 0.20; // Late night surcharge
+            
+            // Age-based discounts
+            if (gameState.customerAge >= 65) discount += 0.10; // Senior discount
+            else if (gameState.customerAge < 13) discount += 0.15; // Kids discount
+            
+            finalTotal = gameState.orderTotal * (1 - discount + surcharge);
+            
+            gameState.currentStage = 5;
+            updateProgress();
+            gameState.score += 25;
+            
+            hideAllStages();
+            document.getElementById('stage5').classList.remove('hidden');
+        }
+
+        function checkUserCode() {
+            const inputs = [
+                document.getElementById('codeInput1').value.trim(),
+                document.getElementById('codeInput2').value.trim(),
+                document.getElementById('codeInput3').value.trim(),
+                document.getElementById('codeInput4').value.trim(),
+                document.getElementById('codeInput5').value.trim(),
+                document.getElementById('codeInput6').value.trim()
+            ];
+            
+            const expectedAnswers = [
+                "if service_rating == 'excellent':",
+                "tip_percent = 20",
+                "elif service_rating == 'good':",
+                "tip_percent = 15",
+                "else:",
+                "tip_percent = 10"
+            ];
+            
+            let correct = 0;
+            inputs.forEach((input, index) => {
+                if (input.toLowerCase().includes(expectedAnswers[index].toLowerCase().replace(/[^\w\s]/g, ''))) {
+                    correct++;
+                }
+            });
+            
+            const resultDiv = document.getElementById('codeResult');
+            resultDiv.classList.remove('hidden');
+            
+            if (correct >= 4) {
+                resultDiv.innerHTML = `
+                    <div style="background: #e8f5e8; border: 2px solid #51cf66; border-radius: 10px; padding: 20px; margin-top: 20px;">
+                        <h4 style="color: #51cf66;">🎉 Excellent! Your code works!</h4>
+                        <p>You got ${correct}/6 parts correct. You understand Python conditional logic!</p>
+                    </div>
+                `;
+                gameState.score += 30;
+                setTimeout(() => {
+                    document.getElementById('stage5').classList.add('hidden');
+                    document.getElementById('quiz2').classList.remove('hidden');
+                }, 2000);
+            } else {
+                resultDiv.innerHTML = `
+                    <div style="background: #fff5f5; border: 2px solid #ff6b6b; border-radius: 10px; padding: 20px; margin-top: 20px;">
+                        <h4 style="color: #ff6b6b;">Keep trying! You got ${correct}/6 correct.</h4>
+                        <p>Hint: Check your syntax and make sure you're using the right comparison operators!</p>
+                    </div>
+                `;
+            }
+        }
+
+        function showCodeHint() {
+            alert("Hint: Excellent service = 20% tip, Good service = 15% tip, Poor service = 10% tip. Use == for comparison!");
+        }
+
+        function showFinalResults() {
+            hideAllStages();
+            
+            let grade = '';
+            if (gameState.score >= 90) grade = 'A+ Python Master! 🏆';
+            else if (gameState.score >= 80) grade = 'A Python Expert! 🌟';
+            else if (gameState.score >= 70) grade = 'B+ Great Job! 👏';
+            else if (gameState.score >= 60) grade = 'B Good Work! 👍';
+            else grade = 'Keep Practicing! 💪';
+            
+            document.getElementById('finalScore').innerHTML = `
+                <div class="score-display">
+                    <h3>Final Score: ${gameState.score}/120 points</h3>
+                    <p style="font-size: 1.3rem; margin-top: 10px;">${grade}</p>
+                </div>
+            `;
+            
+            document.getElementById('finalOutcome').classList.remove('hidden');
+        }
+
+        function showCertificate() {
+            alert(`🏆 CERTIFICATE OF COMPLETION 🏆\n\nThis certifies that ${gameState.customerName} has successfully completed the Python Café Programming Course!\n\nScore: ${gameState.score}/120\nConcepts Mastered: IF, IF-ELSE, IF-ELIF-ELSE\n\nCongratulations on becoming a Python programmer!`);
+        }
+
+        function hideAllStages() {
+            const stages = ['stage1', 'stage2', 'stage3', 'stage4', 'stage5', 'quiz1', 'quiz2'];
+            const outcomes = ['burgerOutcome', 'pizzaOutcome', 'pastaOutcome', 'saladOutcome', 'unavailableOutcome', 'browsingOutcome', 'finalOutcome'];
+            
+            stages.forEach(stage => {
+                document.getElementById(stage).classList.add('hidden');
+            });
+            
+            outcomes.forEach(outcome => {
+                document.getElementById(outcome).classList.add('hidden');
+            });
+        }
+
+        function restartGame() {
+            gameState = {
+                customerName: '',
+                customerAge: 0,
+                selectedFood: '',
+                orderTotal: 0,
+                currentStage: 1,
+                score: 0,
+                quizAnswers: []
+            };
+            
+            document.getElementById('customerName').value = '';
+            document.getElementById('customerAge').value = '';
+            document.getElementById('customOrder').value = '';
+            
+            // Reset all inputs
+            document.querySelectorAll('.code-input').forEach(input => input.value = '');
+            document.querySelectorAll('.quiz-option').forEach(option => {
+                option.classList.remove('correct', 'incorrect');
+                option.style.pointerEvents = 'auto';
+            });
+            document.querySelectorAll('.food-item').forEach(item => {
+                item.classList.remove('selected');
+            });
+            
+            hideAllStages();
+            document.getElementById('stage1').classList.remove('hidden');
+            updateProgress();
+        }
+
+        // Add enter key support
+        document.getElementById('customerName').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                document.getElementById('customerAge').focus();
+            }
+        });
+
+        document.getElementById('customerAge').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                checkCustomerInfo();
+            }
+        });
+
+        document.getElementById('customOrder').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                processOrder();
+            }
+        });
+
+        // Initialize progress bar
+        updateProgress();
+    </script>
+<script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'97ecafb3474fa850',t:'MTc1NzgxOTM3NS4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
